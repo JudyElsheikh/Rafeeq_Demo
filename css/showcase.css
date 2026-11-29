@@ -267,6 +267,11 @@ body[data-feature="off-task"] .research-panel a:focus-visible{outline:2px solid 
 .research-panel .offtask-adaptation .research-schema p{font-size:14px;line-height:1.65}
 .offtask-adaptation .research-schema[open]{min-width:260px}
 .offtask-adaptation .screenshot-grid{display:flex;flex-direction:column;gap:16px}
+.offtask-dataset-pictures{display:grid;gap:24px;margin-top:20px;min-width:0}
+.offtask-dataset-pictures figure{margin:0;min-width:0}
+.offtask-dataset-pictures img{display:block;width:100%;height:auto;border:1px solid #cadbd1;border-radius:8px}
+.offtask-dataset-pictures figcaption{margin-top:10px;line-height:1.6;overflow-wrap:anywhere}
+.offtask-dataset-pictures figcaption a{display:inline-block;margin-left:8px}
 .research-panel .offtask-io-card h3{margin:8px 0 14px}
 .offtask-output-labels{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
 .offtask-output-labels strong{background:#1c5139;color:white;padding:8px 16px;border-radius:8px;font-size:1rem}

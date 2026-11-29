@@ -2,6 +2,7 @@
 (() => {
  const table = (caption, headers, rows) => `<div class="table-scroll research-table" role="region" tabindex="0" aria-label="${caption}"><table><caption>${caption}</caption><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
  const more = (title, html) => `<details class="research-schema"><summary>${title}</summary>${html}</details>`;
+ const datasetPictures = (notebook, pictures) => more(`View notebook ${notebook} dataset screenshots (${pictures.length})`, `<div class="offtask-dataset-pictures">${pictures.map(([file, caption]) => `<figure><a href="assets/datasets/off-task/${file}" target="_blank" rel="noopener noreferrer" aria-label="Open full-size screenshot: ${caption}"><img src="assets/datasets/off-task/${file}" alt="${caption}" loading="lazy"></a><figcaption>${caption} <a href="assets/datasets/off-task/${file}" target="_blank" rel="noopener noreferrer">Open full size</a></figcaption></figure>`).join('')}</div>`);
  Rafeeq.researchWorkspaces['off-task'] = {
   description: 'Feature details',
   pipeline: {
@@ -179,28 +180,33 @@
     <h4>Gaze estimation</h4><p class="offtask-notebook-label">Notebook 01</p>
     <p><strong>Chosen dataset:</strong> MPIIFaceGaze. Its gaze-direction labels and camera information let us compare predicted eye directions against known directions.</p>
     <p><strong>Sample used:</strong> a fixed selection of 2,000 images across 15 participants, using seed 42. Every candidate received the same image IDs, with the preprocessing required by its model.</p>
+    ${datasetPictures('01', [['01_MPIIFaceGaze_evaluated_samples.png', 'MPIIFaceGaze: actual gaze-estimation evaluation samples.']])}
     <h4>Gaze-target localization</h4><p class="offtask-notebook-label">Notebook 02</p>
     <p><strong>Chosen dataset:</strong> GazeFollow. Its scene images, head boxes and labelled gaze targets match the task of locating where a person is looking within an image.</p>
     <p><strong>Sample used:</strong> 4,782 samples from the GazeFollow test mirror. Both candidates received the same images and annotated head boxes.</p>
+    ${datasetPictures('02', [['02_GazeFollow_evaluated_inputs.png', 'GazeFollow: evaluated scene images and head crops.']])}
     ${more('Gaze dataset limitations', '<p>MPIIFaceGaze: the UniGaze-H checkpoint lists MPII for validation, so complete independence from checkpoint selection is not established. Camera/rotation calibration still needs independent checking. RT-GENE succeeded on 1,874 images; strict three-way scoring uses those common images.</p><p>GazeFollow: both models were trained on GazeFollow. Verify the mirror against the official held-out split before claiming independent testing. Supplied head boxes do not establish live head-detection or homework-target performance.</p>')}
     </section>
     <section class="offtask-model-group" aria-labelledby="offtask-head-data"><h3 id="offtask-head-data">2. Head pose</h3><p class="offtask-notebook-label">Notebook 03</p>
     <p><strong>Chosen dataset:</strong> AFLW2000-3D. Its head-angle labels let us compare predicted pitch, yaw and roll against reference angles, including difficult head orientations.</p>
     <p><strong>Sample used:</strong> 2,000 images. All candidates used the same face crops derived from dataset landmarks and a consistent angle convention.</p>
+    ${datasetPictures('03', [['03_AFLW2000_evaluated_inputs.png', 'AFLW2000-3D: evaluated head-pose inputs and comparison previews.']])}
     ${more('Head-pose dataset limitations', '<p>The released 6DRepNet checkpoint was selected using AFLW2000 performance, so this benchmark is not an untouched independent test. It does not separately establish downward reading/writing accuracy or stability across video frames.</p>')}
     </section>
     <section class="offtask-model-group" aria-labelledby="offtask-object-data"><h3 id="offtask-object-data">3. Objects</h3><p class="offtask-notebook-label">Notebook 04</p>
     <p><strong>Chosen dataset:</strong> COCO val2017. It provides labelled object boxes for the laptops, phones and books relevant to our initial workspace comparison.</p>
     <p><strong>Sample used:</strong> 500 selected images containing these objects, with 213 laptop, 252 phone and 1,103 book annotations. Every detector processed the same images.</p>
+    ${datasetPictures('04', [['04_COCO_evaluated_inputs.png', 'COCO: evaluated workspace images with supplied object annotations.']])}
     ${more('Object dataset limitations', '<p>The selected images contain target objects, so they do not test scenes with none present. The current comparison does not establish worksheet, pencil or exercise-notebook detection. Per-class results and actual homework camera-distance tests are still needed.</p>')}
     </section>
     <section class="offtask-model-group" aria-labelledby="offtask-activity-data"><h3 id="offtask-activity-data">4. Activity</h3><p class="offtask-notebook-label">Notebook 05</p>
     <p><strong>Chosen dataset:</strong> ASTime. It contains video activities relevant to homework, allowing comparison on reading, writing, phone use, computer use, eating and drinking.</p>
     <p><strong>Sample used:</strong> 10 selected videos from participants P015 and P016, approximately 375 MB. We derived 94 activity segments from their transition annotations and compared both models on the same time intervals.</p>
+    ${datasetPictures('05', [['05_ASTime_evaluated_segments.png', 'ASTime: frames from the evaluated activity segments.']])}
     ${table('Activity sample', ['Activity','Segments'], [['Reading','20'],['Writing','12'],['Phone use','29'],['Computer use','12'],['Eating','10'],['Drinking','11']])}
     ${more('Activity dataset limitations', '<p>These are derived classification windows, not the official ASTime localization benchmark. Several segments share people or recordings, and boundaries need visual review. ASTime labels do not perfectly match Kinetics action labels. Unsupported predictions count as errors. These segments were later reused for classifier development and are no longer an untouched final test.</p>')}
     </section>
-    <section class="offtask-model-group" aria-labelledby="offtask-classifier-data"><h3 id="offtask-classifier-data">5. Synchronized, mode-aware features</h3><p class="offtask-notebook-label">Notebook 00: dataset preparation / Notebook 06: training and validation</p>
+    <section class="offtask-model-group" aria-labelledby="offtask-classifier-data"><h3 id="offtask-classifier-data">5. Synchronized, mode-aware features</h3><p class="offtask-notebook-label">Notebook 06: training and validation</p>
     <p><strong>Why we combined two datasets:</strong> Students Attention v3 represents online learning, while ASTime provides activities closer to paper/book work. Notebook 00 combined them into one prototype dataset container with a task-mode field, while keeping separate feature schemas for the two modes.</p>
     ${table('Combined prototype training dataset', ['Task mode','Source','Sampled records','Labels'], [
      ['Online','Students Attention v3 feature CSV','3,000','1,500 on-task / 1,500 off-task'],
@@ -208,6 +214,11 @@
      ['Total','Combined container prepared in notebook 00','6,000','3,000 on-task / 3,000 off-task']
     ])}
     <p><strong>What we trained:</strong> notebook 06 trained Random Forest and XGBoost separately for online and offline work, plus an experimental offline LSTM. Online inputs retained 37 source features. Because ASTime faces are blurred, offline inputs used 88 body/coarse-hand features extracted with a frozen MediaPipe pose model.</p>
+    ${datasetPictures('06', [
+     ['06_source_Students_Attention_v3_actual_rows.png', 'Source A — Students Attention v3: actual online-learning source rows.'],
+     ['06_source_ASTime_actual_derived_frames.png', 'Source B — ASTime: actual frames used to derive offline records.'],
+     ['06_derived_dataset_feature_rows.png', 'Derived dataset — online and offline feature rows used for classifier training.']
+    ])}
     <p><strong>Why this is a prototype:</strong> these public sources approximate parts of the intended task, but they are not actual Rafeeq homework data and do not contain all synchronized outputs from our selected components.</p>
     <p><strong>What the final classifier needs:</strong> train XGBoost on manually labelled Rafeeq recordings using a fixed, consistent feature schema produced by the integrated pipeline. Training and live inference must use the same feature definitions and preprocessing. Evaluate on separate people/sessions.</p>
     ${more('Training splits and data limitations', '<p>After feature checks, 2,983 online and 2,965 offline records were usable. Online training/validation contained 2,016 / 967 records. Participant/session identifiers are unavailable, so the source-row block split is only an exploratory proxy for independence.</p><p>Offline training used participant P015 (1,844 valid records) and validation used P016 (1,121), only two people. The LSTM used 142 training and 82 validation sequences. Provisional offline labels treated reading/writing as on-task and phone/computer use, eating and drinking as off-task; real homework needs task and break context.</p><p>The ASTime videos were reused for development. They cannot also serve as an untouched final test of a system developed using them.</p>')}
