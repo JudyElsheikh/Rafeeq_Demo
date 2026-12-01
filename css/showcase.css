@@ -313,4 +313,16 @@ body[data-feature="focus-sleep"] .research-panel a:not(.button){color:#1664a0;te
 body[data-feature="focus-sleep"] .research-panel a:not(.button):hover{text-decoration-style:solid}
 body[data-feature="focus-sleep"] .research-panel code{overflow-wrap:anywhere}
 .focus-prediction-branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border-top:2px solid #8eb09b;border-bottom:2px solid #8eb09b;padding:16px 0}
+body[data-feature="chores"] .pipeline-panel{margin-bottom:28px}
+body[data-feature="chores"] .pipeline-block:has(.pipeline-tab){padding:0;display:flex}
+body[data-feature="chores"] .research-panel code{overflow-wrap:anywhere}
+body[data-feature="chores"] .research-panel a:not(.button){color:#175c7a;text-decoration:underline dotted;text-underline-offset:4px}
+body[data-feature="chores"] .research-panel a:not(.button):hover{text-decoration-style:solid}
+body[data-feature="chores"] .research-panel a:focus-visible{outline:2px solid #175c7a;outline-offset:4px}
+body[data-feature="chores"] .offtask-notebook-label a,
+body[data-feature="chores"] .research-table a code{color:#1664a0;font-weight:600}
+body[data-feature="chores"] .offtask-output-labels strong:nth-child(3){background:#526474}
+body[data-feature="chores"] .offtask-io-card figure{margin:24px 0 0}
+body[data-feature="chores"] .offtask-io-card img{display:block;border-radius:8px;border:1px solid #cadbd1}
+body[data-feature="chores"] .offtask-io-card figcaption{font-size:.875rem;line-height:1.6;margin-top:12px}
 @media(max-width:700px){.focus-prediction-branches{grid-template-columns:1fr}}
