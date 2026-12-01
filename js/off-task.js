@@ -7,7 +7,7 @@
   description: 'Feature details',
   pipeline: {
    navigation: true,
-   steps: ['Feature and pipeline', 'AI system type', 'Choose candidate pretrained models', 'Choose evaluation datasets', 'Compare results and select the best candidates', 'Further steps & notebook links'],
+   steps: Rafeeq.pipeline,
   },
   sections: [
    {id:'overview', label:'Feature & Pipeline', html:`
@@ -63,6 +63,11 @@
     <p><strong>Why we need calibration:</strong> before homework starts, Rafeeq checks that the camera can see the child and the study materials needed for the selected task. This helps ensure the setup is ready before the session begins.</p><p>This calibration is a setup check: confirm face visibility and the required workspace, then ask for adjustments if anything needed is out of view.</p>
     <ol><li>Choose online or offline homework and position the camera and study materials.</li><li>Use <strong>MediaPipe Face Landmarker</strong> to check face visibility.</li><li>Use the selected <strong>workspace/object detector</strong> to locate relevant laptop, book or phone objects. Only materials required for the task need to be present; a phone is not required.</li><li>If ready, show <strong>“Face detected – workspace ready. Let’s start.”</strong> Otherwise, ask for a camera or materials adjustment and check again.</li></ol>
     <p>MediaPipe continues supplying face landmarks during the session for gaze and head-pose inputs.</p>
+    <h3>Why we chose MediaPipe</h3>
+    <p>We chose <strong>MediaPipe Face Landmarker</strong> for its dense set of <strong>478 3D facial landmarks</strong>, including points around the eyes and irises. This gives our planned pipeline detailed facial reference points for gaze preprocessing and head-pose geometry, alongside the initial face-visibility check.</p>
+    <p>Our selection focused on having the facial points needed to prepare inputs for <strong>UniGaze and the other gaze/head-pose components</strong>. A detector with fewer landmarks may leave out required reference points; the locations and definitions of the points matter as well as their number. MediaPipe provides a shared landmark source from which the appropriate points can be selected for each component.</p>
+    <p>For UniGaze, landmarks support head-pose estimation and face normalization before gaze prediction. Its input is a normalized face image; compatibility depends on mapping the appropriate landmarks and matching the expected preprocessing, rather than supplying all 478 points directly to the model.</p>
+    <p class="offtask-notebook-label">References: <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker" target="_blank" rel="noopener noreferrer">MediaPipe landmark specification</a> &middot; <a href="https://openaccess.thecvf.com/content/WACV2026/papers/Qin_UniGaze_Towards_Universal_Gaze_Estimation_via_Large-scale_Pre-Training_WACV_2026_paper.pdf" target="_blank" rel="noopener noreferrer">UniGaze preprocessing</a></p>
     ${more('What calibration establishes', '<p>This is an initial visibility and setup check. It does not yet establish accurate gaze mapping to the screen or desk. Paper detection is not established by the object experiment. This flow has not yet been implemented or evaluated.</p>')}`},
    {id:'components', label:'Choose candidate pretrained models', html:
     `<p>Additional training is not automatically an improvement. We decided to evaluate the pretrained visual models first, keeping their released weights fixed. <strong>Random Forest and XGBoost are the exception:</strong> these final task classifiers must be trained on labelled feature data before we can use them for Rafeeq.</p>
@@ -272,12 +277,36 @@
  };
  const workspace = Rafeeq.researchWorkspaces['off-task'];
  const content = Object.fromEntries(workspace.sections.map(section => [section.id, section]));
+ // Give dataset preparation its own stage while retaining model candidates and results.
+ const dataStart = content.data.html.indexOf('<section class="offtask-model-group" aria-labelledby="offtask-classifier-data">');
+ const dataEnd = content.data.html.indexOf('</section>', dataStart) + '</section>'.length;
+ let trainingHtml = content.data.html.slice(dataStart, dataEnd)
+  .replace(/offtask-classifier-data/g, 'offtask-classifier-training')
+  .replace('5. Synchronized, mode-aware features', 'Custom dataset and classifier training');
+ const classifierDatasetSelection = `<section class="offtask-model-group" aria-labelledby="offtask-classifier-data">
+  <h3 id="offtask-classifier-data">5. Final task classifier (XGBoost)</h3>
+  <p class="offtask-notebook-label">Notebook 06</p>
+  <p><strong>Chosen datasets:</strong> Students Attention v3 and ASTime, selected as sources for training and validating the online and offline task classifiers.</p>
+  <p><strong>Why Students Attention v3:</strong> its online-learning feature records provide a source for the digital homework prototype.</p>
+  <p><strong>Why ASTime:</strong> its reading, writing and other activity videos provide a source closer to paper/book homework.</p>
+  <p>These sources approximate the intended homework tasks. They are not actual Rafeeq recordings and do not provide all synchronized outputs from the selected components.</p>
+  <p>See <strong>Prepare Data &amp; Train Models</strong> for how we customized these sources, prepared feature records and trained XGBoost.</p>
+ </section>`;
+ content.data.html = content.data.html.slice(0, dataStart) + classifierDatasetSelection + content.data.html.slice(dataEnd);
+ const detailStart = content.components.html.indexOf('<details class="research-schema"><summary>Prototype training data and limits</summary>');
+ const detailEnd = content.components.html.indexOf('</details>', detailStart) + '</details>'.length;
+ trainingHtml += content.components.html.slice(detailStart, detailEnd);
+ content.components.html = content.components.html.slice(0, detailStart)
+  + '<p>These classifiers require supervised training. We trained prototype models in Notebook 06; see <strong>Prepare Data &amp; Train Models</strong> for the custom dataset preparation and training details.</p>'
+  + content.components.html.slice(detailEnd);
  workspace.sections = [
   {...content.overview, html: content.overview.html + more('Camera and Workspace Calibration Details', content.calibration.html)},
   content.system,
   {id:'components', label:'Choose candidate pretrained models', html:content.components.html},
   {id:'evaluation', label:'Choose evaluation datasets', html:content.data.html},
-  {id:'comparison', label:'Compare results and select the best candidates', html:content.results.html},
+  {id:'training', label:'Prepare Data & Train Models', html:trainingHtml},
+  {id:'comparison', label:'Evaluate, Compare & Select the Best Model', html:content.results.html},
   {id:'next', label:'Further steps & notebook links', html:content.next.html + content['future-data'].html + content['fine-tuning'].html + content.resources.html}
  ];
+ workspace.sections.forEach((section, index) => { section.label = Rafeeq.pipeline[index]; });
 })();
